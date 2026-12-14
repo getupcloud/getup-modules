@@ -44,7 +44,7 @@ locals {
   cluster_endpoint_public_access_cidrs_need_public_ip = (var.cluster_endpoint_public_access == true && length(var.cluster_endpoint_public_access_cidrs) == 0)
   cluster_endpoint_public_access_cidrs = (
     local.cluster_endpoint_public_access_cidrs_need_public_ip ?
-    [data.external.public_ip[0].result["address"]] :
+    [format("%s/32", data.external.public_ip[0].result["address"])] :
     var.cluster_endpoint_public_access_cidrs
   )
 
