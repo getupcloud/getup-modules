@@ -3,7 +3,7 @@
 #    versions \
 #    doks \
 #    all \
-#    v2.3.3 \
+#    v2.3.4 \
 #    modules/doks/doks/versions.tf \
 #    modules/doks/flux/versions.tf \
 #    modules/doks/loki/versions.tf \
