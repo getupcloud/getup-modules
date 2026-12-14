@@ -42,7 +42,7 @@ locals {
   }
 
   cluster_endpoint_public_access_cidrs = (
-    (var.cluster_endpoint_public_access == true && len(var.cluster_endpoint_public_access_cidrs) == 0) ?
+    (var.cluster_endpoint_public_access == true && length(var.cluster_endpoint_public_access_cidrs) == 0) ?
     [data.external.public_ip[0].result["address"]] :
     var.cluster_endpoint_public_access_cidrs
   )
