@@ -109,10 +109,10 @@ resource "helm_release" "karpenter" {
   #}
 }
 
-resource "kubectl_manifest" "karpenter_node_class" {
+resource "kubernetes_manifest" "karpenter_node_class" {
   for_each = toset(var.karpenter_enabled ? ["default"] : [])
 
-  yaml_body = <<-YAML
+  manifest = yamldecode(<<-YAML
     apiVersion: karpenter.k8s.aws/v1
     kind: EC2NodeClass
     metadata:
@@ -150,16 +150,17 @@ resource "kubectl_manifest" "karpenter_node_class" {
           volumeType: gp3
       %{endif}
   YAML
+  )
 
   depends_on = [
     helm_release.karpenter
   ]
 }
 
-resource "kubectl_manifest" "karpenter_node_pool_infra" {
+resource "kubernetes_manifest" "karpenter_node_pool_infra" {
   for_each = toset(var.karpenter_enabled ? ["infra"] : [])
 
-  yaml_body = <<-YAML
+  manifest = yamldecode(<<-YAML
     apiVersion: karpenter.sh/v1
     kind: NodePool
     metadata:
@@ -213,16 +214,17 @@ resource "kubectl_manifest" "karpenter_node_pool_infra" {
         ${indent(4, yamlencode(var.karpenter_node_pool_disruption.infra))}
       %{endif}
   YAML
+  )
 
   depends_on = [
-    kubectl_manifest.karpenter_node_class
+    kubernetes_manifest.karpenter_node_class
   ]
 }
 
-resource "kubectl_manifest" "karpenter_node_pool_on_demand" {
+resource "kubernetes_manifest" "karpenter_node_pool_on_demand" {
   for_each = toset(var.karpenter_enabled ? ["on-demand"] : [])
 
-  yaml_body = <<-YAML
+  manifest = yamldecode(<<-YAML
     apiVersion: karpenter.sh/v1
     kind: NodePool
     metadata:
@@ -277,16 +279,17 @@ resource "kubectl_manifest" "karpenter_node_pool_on_demand" {
         ${indent(4, yamlencode(var.karpenter_node_pool_disruption.on-demand))}
       %{endif}
   YAML
+  )
 
   depends_on = [
-    kubectl_manifest.karpenter_node_class
+    kubernetes_manifest.karpenter_node_class
   ]
 }
 
-resource "kubectl_manifest" "karpenter_node_pool_spot" {
+resource "kubernetes_manifest" "karpenter_node_pool_spot" {
   for_each = toset(var.karpenter_enabled ? ["spot"] : [])
 
-  yaml_body = <<-YAML
+  manifest = yamldecode(<<-YAML
     apiVersion: karpenter.sh/v1
     kind: NodePool
     metadata:
@@ -352,8 +355,9 @@ resource "kubectl_manifest" "karpenter_node_pool_spot" {
     #          values:
     #          - fargate
   YAML
+  )
 
   depends_on = [
-    kubectl_manifest.karpenter_node_class
+    kubernetes_manifest.karpenter_node_class
   ]
 }

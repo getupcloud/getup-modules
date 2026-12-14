@@ -74,10 +74,10 @@ resource "helm_release" "keda" {
   ]
 }
 
-resource "kubectl_manifest" "keda_cron" {
+resource "kubernetes_manifest" "keda_cron" {
   for_each = { for i in var.keda_cron_schedule : i.name => i }
 
-  yaml_body = <<-YAML
+  manifest = yamldecode(<<-YAML
     apiVersion: keda.sh/v1alpha1
     kind: ScaledObject
     metadata:
@@ -115,6 +115,7 @@ resource "kubectl_manifest" "keda_cron" {
       triggers:
       ${indent(2, yamlencode([for metadata in each.value.schedules : { type : "cron", metadata : metadata }]))}
   YAML
+  )
 
   depends_on = [
     helm_release.keda
