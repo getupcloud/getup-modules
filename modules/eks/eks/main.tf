@@ -4,6 +4,13 @@ data "aws_caller_identity" "current" {}
 # EKS Module
 ################################################################################
 
+data "external" "public_ip" {
+  count = (var.cluster_endpoint_public_access == true && len(var.cluster_endpoint_public_access_cidrs) == 0) ? 1 : 0
+  program = [
+    "bash", "-c", "timeout -k 15s 5s printf '{\"address\":\"%s\"}' \"$(curl -s https://checkip.amazonaws.com/ 2>&1)\""
+  ]
+}
+
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 20.36"
@@ -11,7 +18,7 @@ module "eks" {
   cluster_name                         = local.cluster_name
   cluster_version                      = local.cluster_version
   cluster_endpoint_public_access       = var.cluster_endpoint_public_access
-  cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access ? var.cluster_endpoint_public_access_cidrs : null
+  cluster_endpoint_public_access_cidrs = local.cluster_endpoint_public_access_cidrs
   create_iam_role                      = var.iam_role_arn == null
   iam_role_arn                         = var.iam_role_arn
   iam_role_name                        = var.eks_iam_role_name

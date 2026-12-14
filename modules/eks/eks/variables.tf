@@ -137,15 +137,15 @@ variable "cluster_security_group_name" {
 ## API Endpoint
 
 variable "cluster_endpoint_public_access_cidrs" {
-  description = "List of CIDR blocks. Indicates which CIDR blocks can access the Amazon EKS public API server endpoint when enabled."
+  description = "List of CIDR blocks. Indicates which CIDR blocks can access the Amazon EKS public API server endpoint when enabled. Empty list [] will auto-discover local public-ip and use it. Set [\"0.0.0.0/0\"] to allow all, [\"0.0.0.0/32\"] to deny all."
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = []
 }
 
 variable "cluster_endpoint_public_access" {
   description = "Indicates whether or not the Amazon EKS public API server endpoint is enabled."
   type        = bool
-  default     = false
+  default     = true
 }
 
 #### Plugins ####

@@ -41,6 +41,12 @@ locals {
     }
   }
 
+  cluster_endpoint_public_access_cidrs = (
+    (var.cluster_endpoint_public_access == true && len(var.cluster_endpoint_public_access_cidrs) == 0) ?
+    [data.external.public_ip[0].result["address"]] :
+    var.cluster_endpoint_public_access_cidrs
+  )
+
   #warn_instances = [
   #  for cat in var.karpenter_node_pool_instance_category : [
   #    for id in ["c1," "cc1," "cc2," "cg1," "cg2," "cr1," "g1," "g2," "hi1," "hs1," "m1," "m2," "m3," "t1"] : [
