@@ -5,7 +5,7 @@ data "aws_caller_identity" "current" {}
 ################################################################################
 
 data "external" "public_ip" {
-  count = (var.cluster_endpoint_public_access == true && len(var.cluster_endpoint_public_access_cidrs) == 0) ? 1 : 0
+  count = local.cluster_endpoint_public_access_cidrs_need_public_ip ? 1 : 0
   program = [
     "bash", "-c", "timeout -k 15s 5s printf '{\"address\":\"%s\"}' \"$(curl -s https://checkip.amazonaws.com/ 2>&1)\""
   ]
