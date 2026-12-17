@@ -6,8 +6,7 @@ data "azurerm_subnet" "this" {
 }
 
 module "aks" {
-  source  = "Azure/aks/azurerm"
-  version = "11.0.0"
+  source = "git::https://github.com/Azure/terraform-azurerm-aks.git?ref=11.0.0"
 
   location                                                        = var.location
   resource_group_name                                             = var.resource_group_name
